@@ -24,6 +24,13 @@ class ImageUploadSetTests(unittest.TestCase):
             configure_uploads(tmpdir)
             image_set = ImageUploadSet("testing")
             image_set.delete("nonexistent_file")
+
+    def test_delete_rejects_path_traversal(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            configure_uploads(tmpdir)
+            image_set = ImageUploadSet("testing")
+            self.assertRaises(ValueError, image_set.delete, "../outside.jpg")
+            self.assertRaises(ValueError, image_set.delete, "/tmp/absolute.jpg")
     
     def test_save_jpeg(self):
         with tempfile.TemporaryDirectory() as tmpdir:

@@ -11,6 +11,7 @@
     flex-direction: column;
     align-items: center;
     height: 100%;
+    min-height: 0;
   }
   .profile-info-box {
     display: flex;
@@ -31,7 +32,7 @@
 {%block content %}
 <div class="profile-container">
     <div class="profile-info-box">
-      <img src="{{ user.profile_image_url }}">
+      <img src="{{ user.profile_image_url }}" alt="{{ user.username }}'s profile picture">
       <div class="profile-desc-box">
         <h3 class="m-0" id="profile-username" data-username-color="{{user.username_colour}}">{{user.username}}</h3>
         {% if user.description %}
@@ -41,6 +42,9 @@
         {% endif %}
       </div>
     </div>
+    {% if not user.memes %}
+      <p class="empty-state w-100">This user has not uploaded any memes yet.</p>
+    {% endif %}
     <div id="memes" class="meme-container">
         {% for meme in user.memes %}
             {{ meme_comps.meme_preview(meme) }}

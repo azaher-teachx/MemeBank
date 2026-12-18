@@ -11,7 +11,7 @@
 {% block content %}
 <div class="d-flex flex-column align-items-center font-size-1-12">
   <div class="d-flex flex-column">
-    <a href="/profile/{{meme.username}}" id="profile-username"
+    <a href="/profile/{{meme.username | urlencode}}" id="profile-username"
       data-username-color="{{meme.username_colour}}" class="meme-username">{{meme.username}}</a>
     <img class="rounded mw-100 mh-70vh" src="{{meme.url}}" alt="Meme {{meme.id}} image">
     <div class="d-flex flex-nowrap align-items-center justify-content-between">
@@ -19,14 +19,14 @@
       <p class="m-0" title="Posted at {{meme.formatted_date}}">{{ meme.relative_date }}</p>
       <div class="d-flex">
         {{ meme_comps.meme_like_button(meme) }}
-        <a href="{{meme.url}}" download="meme_{{meme.id}}.jpg" class="mx-1 white-icon-button icon-button">
-          <svg class="square-1-12" fill="currentColor">
+        <a href="{{meme.url}}" download="meme_{{meme.id}}.jpg" class="mx-1 white-icon-button icon-button" aria-label="Download meme">
+          <svg class="square-1-12" fill="currentColor" aria-hidden="true">
             <use href="{{url_for('static', filename='sprites/meme-icons.svg')}}#download-icon"></use>
           </svg>
         </a>
         {% if meme.user_id == current_user.id %}
-        <button class="link-danger icon-button" data-bs-toggle="modal" data-bs-target="#deleteModal">
-          <svg class="square-1-12" fill="currentColor">
+        <button type="button" class="link-danger icon-button" data-bs-toggle="modal" data-bs-target="#deleteModal" aria-label="Delete meme">
+          <svg class="square-1-12" fill="currentColor" aria-hidden="true">
             <use href="{{url_for('static', filename='sprites/meme-icons.svg')}}#trash-icon"></use>
           </svg>
         </button>
@@ -36,7 +36,7 @@
   </div>
 </div>
 <!-- Delete Modal -->
-<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="Delete Modal" aria-hidden="true">
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">

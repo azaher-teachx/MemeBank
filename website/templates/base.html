@@ -2,7 +2,7 @@
 {% import "components/nav-components.html" as nav_comps %}
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
     {% block head %}
@@ -22,7 +22,7 @@
     <!-- navbar start -->
     <nav class="navbar navbar-expand-md navbar-dark px-3 secondary-background">
         <a href="/" class="navbar-brand">memebank</a>
-        <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+        <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
 
@@ -34,23 +34,27 @@
             <div class="d-flex navbar-item">
                 <form class="d-inline-flex me-1" action="/search" method="GET">
                     <input name="search" type="text" class="form-control mr-sm-2" placeholder="Search Tags"
-                        control-id="ControlID-1" required>
+                        control-id="ControlID-1" required aria-label="Search tags">
                     <button type="submit" class="btn btn-outline-light mx-1" control-id="ControlID-2">Search</button>
                 </form>
                 <div class="navbar-item ml-2 dropdown">
-                    <button class="btn btn-secondary dropdown-toggle bg-dark d-flex align-items-center h-100" type="button" id="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        <svg width="21" height="21" fill="currentColor"><use href="{{url_for('static', filename='sprites/main-icons.svg')}}#nav-account-icon"></use></svg>
+                    <button class="btn btn-secondary dropdown-toggle bg-dark d-flex align-items-center h-100" type="button" id="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Account menu">
+                        <svg width="21" height="21" fill="currentColor" aria-hidden="true"><use href="{{url_for('static', filename='sprites/main-icons.svg')}}#nav-account-icon"></use></svg>
                     </button>
                     {% if current_user.is_authenticated == True %}
                     <div class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown">
                         <p class="text-dropdown-item">{{current_user.username}}</p>
-                        <a class="dropdown-item" href="/profile/{{current_user.username}}">Profile</a>
+                        <a class="dropdown-item" href="/profile/{{current_user.username | urlencode}}">Profile</a>
+                        <a class="dropdown-item" href="/settings/profile">Settings</a>
                         <div class="dropdown-divider"></div>
-                        <a class="dropdown-item text-danger" href="/logout?next={{ request.full_path }}">Logout</a>
+                        <form method="post" action="/logout?next={{ request.full_path | urlencode }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                            <button type="submit" class="dropdown-item text-danger">Logout</button>
+                        </form>
                     </div>
                     {% else %}
                     <div class="dropdown-menu dropdown-menu-end" style="width: 300px;">
-                        <form class="px-3 py-2" action="/login?next={{ request.full_path }}" method="post">
+                        <form class="px-3 py-2" action="/login?next={{ request.full_path | urlencode }}" method="post">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                             <div class="form-floating mb-2">
                                 <input type="text" class="form-control" id="nav-login-email" name="username_or_email" placeholder="Email or Username"/>

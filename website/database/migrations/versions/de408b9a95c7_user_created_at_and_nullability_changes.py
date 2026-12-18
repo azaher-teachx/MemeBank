@@ -67,8 +67,9 @@ def upgrade():
                nullable=False)
         
     with op.batch_alter_table('Users', schema=None) as batch_op:
-        current_time = datetime.now(UTC).isoformat()
-        batch_op.execute(f"UPDATE Users SET created_at = '{current_time}'")
+        # Use SQLite-compatible datetime format (not ISO-8601 with timezone offset).
+        current_time = datetime.now(UTC).strftime('%Y-%m-%d %H:%M:%S.%f')
+        batch_op.execute(sa.text(f"UPDATE Users SET created_at = '{current_time}'"))
         batch_op.alter_column('created_at',
                existing_type=sa.DATETIME(),
                nullable=False)

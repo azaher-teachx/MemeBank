@@ -16,16 +16,20 @@ export function throttle(callback, delay) {
 }
 
 /**
- * 
- * @param {HTMLElement} element - the element to check if is the viewport
- * @returns true if the element is in the viewport, false otherwise.
+ * Returns true if any part of the element is visible in the viewport.
+ * Uses partial visibility so cards taller than the viewport still trigger pagination.
+ *
+ * @param {HTMLElement} element - the element to check
+ * @returns {boolean}
  */
 export function isInViewport(element) {
     const rect = element.getBoundingClientRect();
+    const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+    const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
     return (
-      rect.top >= 0 &&
-      rect.left >= 0 &&
-      rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) &&
-      rect.right <= (window.innerWidth || document.documentElement.clientWidth)
+      rect.bottom > 0 &&
+      rect.right > 0 &&
+      rect.top < viewportHeight &&
+      rect.left < viewportWidth
     );
 }

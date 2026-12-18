@@ -60,10 +60,24 @@ class MemeTests(BaseTestClass):
         response = self.client.get("/search?search=nonexistent")
         self.assertEqual(response.status_code, 200)
         self.assertIn("nonexistent", response.text)
-        self.assertIn(
-            '<div id="memes" class="meme-container">\n    \n</div>', response.text
-        )
-        self.assertNotIn(f"meme_{meme_id}", response.text)
+        self.assertIn("No memes matched your search.", response.text)
+        self.assertNotIn(f'data-meme-id="{meme_id}"', response.text)
+
+    def test_meme_search_case_insensitive(self):
+        user_id = self.createTestUser()
+        meme_id = self.createTestMeme(user_id, "TestTag")
+        response = self.client.get("/search?search=testtag")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(f'data-meme-id="{meme_id}"', response.text)
+
+    def test_whitespace_only_search(self):
+        response = self.client.get("/search?search=%20,%20")
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.location, "/")
+
+    def test_search_rejects_unicode_numeric_last_id(self):
+        response = self.client.get("/search?search=testtag&last_id=%C2%B2")
+        self.assertEqual(response.status_code, 400)
 
     def test_invalid_search(self):
         """Test search without a query"""
@@ -260,4 +274,18 @@ class MemeTests(BaseTestClass):
             response = self.client.post(
                 "/delete", data=dict(id=meme_id), content_type="multipart/form-data"
             )
-            self.assertEqual(response.status_code, 401)
+            self.assertEqual(response.status_code, 403)
+
+    def test_delete_meme_non_numeric_id(self):
+        user_id = self.createTestUser()
+        with self.logged_in_context(user_id):
+            response = self.client.post(
+                "/delete", data=dict(id="nope"), content_type="multipart/form-data"
+            )
+            self.assertEqual(response.status_code, 302)
+            with self.client.session_transaction() as session:
+                messages = session["_flashes"]
+                self.assertIn(
+                    "There was an error while processing your request, please try again.",
+                    [x[1] for x in messages],
+                )

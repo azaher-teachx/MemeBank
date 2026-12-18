@@ -2,7 +2,10 @@ let tagify = null;
 
 document.addEventListener("DOMContentLoaded", () => {
     const tags_input = document.getElementById("tags");
-    tagify = new Tagify(tags_input)
+    // Reject commas in tag values; commas separate multi-tag searches in URLs.
+    tagify = new Tagify(tags_input, {
+        pattern: /^[^,]+$/,
+    });
 
     const file_upload = document.getElementById("file-upload");
     file_upload.addEventListener("change", readURL);

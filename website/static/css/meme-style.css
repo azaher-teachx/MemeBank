@@ -3,6 +3,13 @@
     flex-wrap: wrap;
     justify-content: center;
     overflow-y: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 100%;
+}
+.main-container {
+    min-height: 0;
+    overflow: hidden;
 }
 .meme {
     margin: 0.5rem;

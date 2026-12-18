@@ -2,7 +2,9 @@ import os
 import time
 
 from selenium.common.exceptions import NoSuchElementException
+from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
@@ -23,8 +25,9 @@ class MemeTests(BaseTestClass):
             file_select = upload_form.find_element(By.CSS_SELECTOR, "input[type=file]")
             file_select.send_keys(os.path.join(self.test_dir, "test_meme.jpg"))
 
-            tag_input = upload_form.find_element(By.CSS_SELECTOR, "tags span")
-            tag_input.send_keys("test tag")
+            tag_input = upload_form.find_element(By.CSS_SELECTOR, "tags .tagify__input")
+            tag_input.click()
+            ActionChains(self.driver).send_keys("test tag").send_keys(Keys.ENTER).perform()
 
             upload_button = upload_form.find_element(
                 By.CSS_SELECTOR, "input[type=submit]"

@@ -6,6 +6,12 @@ class PublicTests(BaseTestClass):
         response = self.client.get('/')
         self.assertEqual(response.status_code, 200)
         self.assertIn('memes', response.text)
+        self.assertIn('No memes have been uploaded yet', response.text)
+
+    def test_about_does_not_mention_comments(self):
+        response = self.client.get('/about')
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn('comment', response.text.lower())
 
     def test_home_with_memes(self):
         """Test homepage with memes"""

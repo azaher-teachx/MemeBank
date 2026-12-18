@@ -4,4 +4,23 @@
 
 {% block content %}
 <h3>Profile Settings</h3>
+<form method="POST" enctype="multipart/form-data" class="needs-validation" style="max-width: 32rem;" novalidate>
+  {{ form.csrf_token }}
+  <div class="mb-3">
+    {{ form.description.label(class="form-label") }}
+    {{ form.description(class="form-control") }}
+  </div>
+  <div class="mb-3">
+    {{ form.username_colour.label(class="form-label") }}
+    {{ form.username_colour(class="form-control form-control-color") }}
+  </div>
+  <div class="mb-3">
+    {{ form.profile_image.label(class="form-label") }}
+    {{ form.profile_image(class="form-control") }}
+    {% if current_user.profile_url %}
+      <div class="form-text">A custom profile image is already set. Uploading a new one replaces it.</div>
+    {% endif %}
+  </div>
+  {{ form.submit(class="btn btn-primary") }}
+</form>
 {% endblock %}

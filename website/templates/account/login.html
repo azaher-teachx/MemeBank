@@ -23,8 +23,8 @@
         {{ login_form.password.label }}
         <div class="invalid-feedback">Please enter the password for your account.</div>
       </div>
-      <button class="btn btn-secondary password-visibility-toggle btn-input-height" type="button">
-        <svg width="21" height="21" fill="currentColor"><use href="{{url_for('static', filename='sprites/eye.svg')}}#icon-eye"></use></svg>
+      <button class="btn btn-secondary password-visibility-toggle btn-input-height" type="button" aria-label="Toggle password visibility">
+        <svg width="21" height="21" fill="currentColor" aria-hidden="true"><use href="{{url_for('static', filename='sprites/eye.svg')}}#icon-eye"></use></svg>
       </button>
     </div>
     <div class="mb-2 d-flex align-items-center">
@@ -35,7 +35,7 @@
         {{ login_form.submit(class="btn btn-primary") }}
       </div>
   </form>
-    <a class="text-primary" href="/forget_password">Forget your password?</a>
+    <a class="text-primary" href="/forget_password">Forgot your password?</a>
     <p>Don't have an account? <a class="text-primary" href="/register">Register</a></p>
 </div>
 {% endblock %}

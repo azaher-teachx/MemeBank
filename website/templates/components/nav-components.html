@@ -16,8 +16,8 @@
 
 {% macro sidebar(title, links) %}
 <div class="secondary-background sidebar">
-    <button id="sidebar-toggle">
-        <h4 class="title">{{title}}</h4>
+    <button type="button" id="sidebar-toggle" aria-expanded="false" aria-controls="sidebar-links">
+        <span class="title">{{title}}</span>
     </button>
     <ul id="sidebar-links" class="nav nav-pills flex-column hidden">
         {% for link in links %}

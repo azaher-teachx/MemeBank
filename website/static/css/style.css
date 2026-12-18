@@ -5,13 +5,15 @@
     --primary-hover-color: grey;
     --scroll-primary-color: #888;
     --scroll-hover-color: #555;
+    --scroll-track-color: #1a1a1a;
     --border-color: #404040;
     --primary-link-color: #99C3FF;
     --primary-link-hover-color: #6B88B2;
 }
 
 html, body {
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
     background-color: var(--main-background-color);
     color: var(--primary-color);
     font-family: Roboto, sans-serif;
@@ -19,7 +21,7 @@ html, body {
 body {
     display: flex;
     flex-direction: column;
-    height: 100vh;
+    min-height: 100vh;
 }
 /* Scroll bar stylings */
 ::-webkit-scrollbar {
@@ -29,7 +31,7 @@ body {
   
   /* Track */
   ::-webkit-scrollbar-track {
-    background: var(--lightestgrey); 
+    background: var(--scroll-track-color); 
   }
   
   /* Handle */
@@ -52,10 +54,10 @@ a:hover {
 }
 .content-container {
     flex: 1 1 auto;
-    overflow: hidden;
+    overflow: auto;
     display: flex;
     flex-wrap: nowrap;
-    height: 100%;
+    min-height: 0;
     margin-top: 0.5rem;
 }
 .content-container:has(.main-container) {
@@ -97,7 +99,15 @@ a:hover {
   text-decoration: none;
 }
 .link-button:focus {
+    outline: 2px solid var(--primary-link-color);
+    outline-offset: 2px;
+}
+.link-button:focus:not(:focus-visible) {
     outline: none;
+}
+.link-button:focus-visible {
+    outline: 2px solid var(--primary-link-color);
+    outline-offset: 2px;
 }
 .link-button.active {
     color: var(--primary-hover-color);
@@ -145,6 +155,11 @@ a:hover {
 }
 .modal-content .btn-close {
     filter: invert(92%) sepia(92%) saturate(1%) hue-rotate(151deg) brightness(108%) contrast(100%);
+}
+.empty-state {
+    text-align: center;
+    margin: 2rem 1rem;
+    color: var(--primary-hover-color);
 }
 @media (max-width: 544px) {
     .content-container {

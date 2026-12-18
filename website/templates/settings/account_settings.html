@@ -4,4 +4,34 @@
 
 {% block content %}
 <h3>Account Settings</h3>
+<form method="POST" class="needs-validation" style="max-width: 32rem;" novalidate>
+  {{ form.csrf_token }}
+  <div class="mb-3">
+    {{ form.first_name.label(class="form-label") }}
+    {{ form.first_name(class="form-control") }}
+  </div>
+  <div class="mb-3">
+    {{ form.last_name.label(class="form-label") }}
+    {{ form.last_name(class="form-control") }}
+  </div>
+  <div class="mb-3">
+    {{ form.email.label(class="form-label") }}
+    {{ form.email(class="form-control") }}
+  </div>
+  <hr>
+  <p class="text-muted">Change password (optional)</p>
+  <div class="mb-3">
+    {{ form.current_password.label(class="form-label") }}
+    {{ form.current_password(class="form-control") }}
+  </div>
+  <div class="mb-3">
+    {{ form.new_password.label(class="form-label") }}
+    {{ form.new_password(class="form-control") }}
+  </div>
+  <div class="mb-3">
+    {{ form.confirm_new_password.label(class="form-label") }}
+    {{ form.confirm_new_password(class="form-control") }}
+  </div>
+  {{ form.submit(class="btn btn-primary") }}
+</form>
 {% endblock %}

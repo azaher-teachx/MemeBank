@@ -9,6 +9,9 @@
 
 {% block content %}
 <h3 class="m-0">Search Results For: {{res['search']}}</h3>
+{% if not res['memes'] %}
+  <p class="empty-state w-100">No memes matched your search.</p>
+{% endif %}
 <div id="memes" class="meme-container">
     {% for meme in res['memes'] %}
         {{ meme_comps.meme_preview(meme) }}

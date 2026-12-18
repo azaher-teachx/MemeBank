@@ -3,7 +3,7 @@
 
 {% block head %}
 {{ super() }}
-<link href="https://cdn.jsdelivr.net/npm/@yaireo/tagify/dist/tagify.css" rel="stylesheet" type="text/css" />
+<link href="https://cdn.jsdelivr.net/npm/@yaireo/tagify@4.39.0/dist/tagify.css" rel="stylesheet" type="text/css" integrity="sha384-WFLqESDcLYQRlWIJnQc7vNZt6kigZgDqJ/sXg9DXtHJk3/lPW5nD0Br5VN8TvOAm" crossorigin="anonymous" />
 <style>
   .upload-form {
     max-width: max(80%, 400px);
@@ -17,8 +17,12 @@
     min-height: 0;
     width: fit-content;
   }
-  .image-area:has(img[src=""]) {
+  .image-area:has(img:not([src])),
+  .image-area:not(:has(img[src])) {
     width: 100%;
+  }
+  .image-area:has(img[src])::before {
+    content: none;
   }
   .image-area::before {
     content: 'Uploaded image result';
@@ -47,7 +51,7 @@
 {% endblock %}
 
 {% block content %}
-  <div class="d-flex flex-column w-100. h-100 align-items-center pb-2">
+  <div class="d-flex flex-column w-100 h-100 align-items-center pb-2">
     <h2>Meme Upload</h2>
       <form class="upload-form needs-validation d-flex flex-column align-items-center" method="POST" enctype="multipart/form-data" novalidate>
         {{ upload_form.csrf_token }}
@@ -58,7 +62,7 @@
 
         <!-- Uploaded image area-->
         <div class="image-area my-2 d-flex align-items-center justify-content-center">
-          <img id="imageResult" src="" alt="" class="img-fluid rounded shadow-sm mh-100 d-block">
+          <img id="imageResult" alt="Upload preview" class="img-fluid rounded shadow-sm mh-100 d-block">
         </div>
         <div class="mb-1 tag-container">
           {{ upload_form.tags(class="form-control", placeholder="Tags") }}
@@ -70,8 +74,8 @@
 {% endblock %}
 {% block scripts %}
 {{ super() }}
-<script src="https://cdn.jsdelivr.net/npm/@yaireo/tagify"></script>
-<script src="https://cdn.jsdelivr.net/npm/@yaireo/tagify/dist/tagify.polyfills.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@yaireo/tagify@4.39.0/dist/tagify.min.js" integrity="sha384-ZFCG0GBqsg1s2nlhK1bxVFH+CsSb0rKEzi9b1yhH3cZbG4P5cR4HJH/p3IsG1rdw" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@yaireo/tagify@4.39.0/dist/tagify.polyfills.min.js" integrity="sha384-VkXhedytlCLOD+K9POE4wYLCN7t6cLHVv8I9w0+LKjTLSpA70A7PG4P4O78S9G2B" crossorigin="anonymous"></script>
 <script type="module" src="{{ url_for('static', filename='js/upload-script.js') }}"></script>
 <script type="module" src="{{ url_for('static', filename='js/form-script.js') }}"></script>
 {% endblock %}

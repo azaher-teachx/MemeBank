@@ -3,8 +3,10 @@
 {% block body %}
 <div class="d-flex flex-column">
     <div class="bg-dark sidebar">
-        <button onclick="toggleSidebar()"><h4 class="title">Settings</h4></button>
-        <ul id="sidebar-links" class="nav nav-pills flex-column  hidden">
+        <button type="button" onclick="toggleSidebar()" aria-expanded="false" aria-controls="sidebar-links">
+          <span class="title">Settings</span>
+        </button>
+        <ul id="sidebar-links" class="nav nav-pills flex-column hidden">
           <li class="nav-item">
             <a href="/settings/profile" class="link-button">Profile</a>
           </li>
@@ -12,11 +14,11 @@
             <a href="/settings/account" class="link-button">Account</a>
           </li>
         </ul>
-      </div>
     </div>
-    <div class="d-flex flex-column mx-3 mt-2 w-100 main-container">
+</div>
+<div class="d-flex flex-column mx-3 mt-2 w-100 main-container">
     {% block content %}{% endblock %}
-    </div>
+</div>
 {% endblock %}
 
 {% block scripts %}

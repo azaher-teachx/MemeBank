@@ -7,9 +7,10 @@ from sqlalchemy.sql import func
 class User(db.Model, UserMixin):
     __tablename__ = 'Users'
     id = db.Column(db.Integer, primary_key=True)
-    email = db.Column(db.String(150), unique=True, nullable=False)
-    password = db.Column(db.String(150), nullable=False)
-    username = db.Column(db.String(150), unique=True, nullable=False)
+    email = db.Column(db.String(150, collation='NOCASE'), unique=True, nullable=False)
+    # Werkzeug's default scrypt hash is ~162 characters.
+    password = db.Column(db.String(255), nullable=False)
+    username = db.Column(db.String(150, collation='NOCASE'), unique=True, nullable=False)
     first_name = db.Column(db.String(150), nullable=False)
     last_name = db.Column(db.String(150), nullable=False)
     profile_url = db.Column(db.String(200), nullable=True)

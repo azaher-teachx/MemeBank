@@ -7,12 +7,12 @@
 {% endmacro %}
 
 {% macro meme_like_button(meme) %}
-    <button data-meme-id="{{meme.id}}" data-liked="{{meme.liked}}" role="like-button" class="d-flex flex-nowrap align-items-center icon-button white-icon-button mt-0-1">
-        <p class="mx-1 my-0">{{meme.likes}}</p>
+    <button type="button" data-meme-id="{{meme.id}}" data-liked="{{meme.liked}}" data-role="like-button" class="d-flex flex-nowrap align-items-center icon-button white-icon-button mt-0-1" aria-label="{% if meme.liked %}Unlike meme{% else %}Like meme{% endif %}">
+        <span class="mx-1 my-0">{{meme.likes}}</span>
         {% if meme.liked %}
-            <svg class="square-1-12" fill="currentColor"><use href="{{url_for('static', filename='sprites/meme-icons.svg')}}#unlike-icon"></use></svg>
+            <svg class="square-1-12" fill="currentColor" aria-hidden="true"><use href="{{url_for('static', filename='sprites/meme-icons.svg')}}#unlike-icon"></use></svg>
         {% else %}
-            <svg class="square-1-12" fill="currentColor"><use href="{{url_for('static', filename='sprites/meme-icons.svg')}}#like-icon"></use></svg>
+            <svg class="square-1-12" fill="currentColor" aria-hidden="true"><use href="{{url_for('static', filename='sprites/meme-icons.svg')}}#like-icon"></use></svg>
         {% endif %}
     </button>
 {% endmacro%}
@@ -23,7 +23,7 @@
         <img class="rounded" src="{{meme.url}}" alt="Meme {{meme.id}} image">
     </a>
     <div class="px-2 mt-3 mb-2">
-        <a href="/profile/{{meme.username}}" data-username-color="{{meme.username_colour}}" class="meme-username">{{meme.username}}</a>
+        <a href="/profile/{{meme.username | urlencode}}" data-username-color="{{meme.username_colour}}" class="meme-username">{{meme.username}}</a>
         <div class="d-flex flex-nowrap align-items-center justify-content-between">
             {{ meme_tags(meme.tags) }}
             {{ meme_like_button(meme) }}

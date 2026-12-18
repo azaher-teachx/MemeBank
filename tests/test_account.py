@@ -56,7 +56,7 @@ class AccountTests(BaseTestClass):
             password="TheWrongPassword"
         ))
         self.assertEqual(response.status_code, 200)
-        self.assertIn('Incorrect password', response.text)
+        self.assertIn('Invalid email/username or password.', response.text)
 
     def test_login_invalid_email(self):
         response = self.client.post('/login', data=dict(
@@ -64,7 +64,16 @@ class AccountTests(BaseTestClass):
             password="TheWrongPassword"
         ))
         self.assertEqual(response.status_code, 200)
-        self.assertIn('Email or username does not exist', response.text)
+        self.assertIn('Invalid email/username or password.', response.text)
+
+    def test_login_rejects_open_redirect(self):
+        user_id = self.createTestUser()
+        response = self.client.post('/login?next=https://evil.example/phish', data=dict(
+            username_or_email=AccountTests.TEST_USER_EMAIL_TEMPLATE.format(user_id),
+            password=AccountTests.TEST_USER_PASSWORD
+        ))
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.location, '/')
 
     def test_register_user(self):
         response = self.client.post('/register', data=dict(
@@ -88,6 +97,18 @@ class AccountTests(BaseTestClass):
         ))
         self.assertEqual(response.status_code, 200)
         self.assertIn('Error in the First Name field - This field is required', response.text)
+
+    def test_register_invalid_username(self):
+        response = self.client.post('/register', data=dict(
+            username='bad/name',
+            first_name=AccountTests.TEST_FIRST_NAME,
+            last_name=AccountTests.TEST_LAST_NAME,
+            email=AccountTests.TEST_USER_EMAIL_TEMPLATE.format(1),
+            password=AccountTests.TEST_USER_PASSWORD,
+            confirm_password=AccountTests.TEST_USER_PASSWORD
+        ))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('Username must be 3-32 characters', response.text)
 
     def test_register_existent_email(self):
         self.createTestUser()
@@ -118,21 +139,36 @@ class AccountTests(BaseTestClass):
     def test_logout(self):
         user_id = self.createTestUser()
         with self.logged_in_context(user_id):
-            response = self.client.get('/logout')
+            response = self.client.post('/logout')
             self.assertEqual(response.status_code, 302)
             self.assertEqual(response.location, '/')
+
+    def test_logout_get_not_allowed(self):
+        user_id = self.createTestUser()
+        with self.logged_in_context(user_id):
+            response = self.client.get('/logout')
+            self.assertEqual(response.status_code, 405)
 
     def test_logout_protected_next(self):
         user_id = self.createTestUser()
         with self.logged_in_context(user_id):
-            response = self.client.get('/logout?next=/upload')
+            response = self.client.post('/logout?next=/upload')
             self.assertEqual(response.status_code, 302)
             self.assertEqual(response.location, '/')
 
     def test_logout_nonexistent_next(self):
         user_id = self.createTestUser()
         with self.logged_in_context(user_id):
-            self.assertRaises(ValueError, self.client.get, '/logout?next=/nonexistent')
+            response = self.client.post('/logout?next=/nonexistent')
+            self.assertEqual(response.status_code, 302)
+            self.assertEqual(response.location, '/')
+
+    def test_logout_rejects_open_redirect(self):
+        user_id = self.createTestUser()
+        with self.logged_in_context(user_id):
+            response = self.client.post('/logout?next=https://evil.example/about')
+            self.assertEqual(response.status_code, 302)
+            self.assertEqual(response.location, '/')
 
     def test_visit_user_profile(self):
         user_id = self.createTestUser()
@@ -177,6 +213,7 @@ class AccountTests(BaseTestClass):
         """Test that the forgot password page is accessible when not logged in"""
         response = self.client.get('/forget_password')
         self.assertEqual(response.status_code, 200)
+        self.assertIn('does not send password-reset emails', response.text)
 
     def test_logged_in_forget_password(self):
         """Test that the forgot password page redirects when logged in"""

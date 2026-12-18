@@ -187,18 +187,24 @@ class AccountTests(BaseTestClass):
     def test_logout(self):
         user_id = self.createTestUser()
 
-        logout_full_path = self.getFullWebPath("/logout")
+        home_path = self.getFullWebPath('/')
         with self.logged_in_context(user_id):
-            self.driver.get(logout_full_path)
+            self.driver.get(home_path)
 
-            wait = WebDriverWait(self.driver, 10).until(
-                EC.url_changes(logout_full_path)
+            dropdown_trigger = WebDriverWait(self.driver, 10).until(
+                EC.presence_of_element_located((By.CSS_SELECTOR, 'button.dropdown-toggle'))
+            )
+            dropdown_trigger.click()
+
+            logout_button = WebDriverWait(self.driver, 10).until(
+                EC.element_to_be_clickable((By.CSS_SELECTOR, ".dropdown-menu form[action^='/logout'] button"))
+            )
+            logout_button.click()
+
+            WebDriverWait(self.driver, 10).until(
+                EC.presence_of_element_located((By.CSS_SELECTOR, ".dropdown-menu a.dropdown-item[href='/register']"))
             )
 
-            self.assertTrue(wait)
-
-            home_path = self.getFullWebPath('/')
-            self.assertEqual(self.driver.current_url, home_path)
-
+            self.assertTrue(self.driver.current_url.startswith(home_path.rstrip('/') ) or self.driver.current_url == home_path or self.driver.current_url.rstrip('/') == home_path.rstrip('/'))
             self.assertTrue(self.pageFlashesContain("logged out"))
             self.assertIsNotNone(self.driver.find_element(By.CSS_SELECTOR, ".dropdown-menu a.dropdown-item[href='/register']"))

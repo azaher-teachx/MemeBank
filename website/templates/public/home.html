@@ -10,6 +10,9 @@
 
 {% block content %}
 <!-- Page content -->
+  {% if not memes %}
+    <p class="empty-state w-100">No memes have been uploaded yet. Be the first to share one!</p>
+  {% endif %}
   <div id="memes" class="meme-container">
     {% for meme in memes %}
       {{ meme_comps.meme_preview(meme) }}

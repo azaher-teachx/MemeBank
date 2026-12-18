@@ -27,7 +27,7 @@ def initialize_database(app, db_path):
     from . import user_model, meme_model, tag_model
     db.init_app(app)
 
-    db_directory = path.dirname(path.relpath(__file__))
+    db_directory = path.dirname(path.realpath(__file__))
 
     migrations_directory = path.join(db_directory, 'migrations')
     migrate.init_app(app, db, directory=migrations_directory)

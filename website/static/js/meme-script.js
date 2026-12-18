@@ -3,6 +3,7 @@ import { throttle, isInViewport } from "./utils.js";
 let csrfToken = null;
 let last_meme_id = null;
 let all_memes_loaded = false;
+let page_load_in_flight = false;
 
 document.addEventListener("DOMContentLoaded", () => {
     styleMemeUsernames();
@@ -11,20 +12,26 @@ document.addEventListener("DOMContentLoaded", () => {
         last_meme_id = retrieveLastMemeId(memes_container);
         const scroll_handler = throttle(load_new_page, 100);
         memes_container.addEventListener("scroll", scroll_handler, {passive: true });
+        // Also listen on window in case the page itself scrolls (e.g. profile).
+        window.addEventListener("scroll", scroll_handler, {passive: true });
     }
 
     csrfToken = document.querySelector('meta[name=csrf-token]').content;
 
-    const like_buttons = document.querySelectorAll("[role=like-button]");
-    for (const like_button of like_buttons) {
-        like_button.addEventListener("click", toggleLike)
-    }
+    bindLikeButtons(document);
 });
 
-function styleMemeUsernames() {
-    const memesUsername = document.querySelectorAll("[data-username-color]");
+function styleMemeUsernames(root = document) {
+    const memesUsername = root.querySelectorAll("[data-username-color]");
     for (const element of memesUsername) {
         element.style.color = element.getAttribute('data-username-color');
+    }
+}
+
+function bindLikeButtons(root = document) {
+    const like_buttons = root.querySelectorAll("[data-role=like-button]");
+    for (const like_button of like_buttons) {
+        like_button.addEventListener("click", toggleLike);
     }
 }
 
@@ -36,8 +43,8 @@ function retrieveLastMemeId(memes_container) {
         return null;
     }
     const new_last_meme_id = Array.from(memes_container.children).reduce((min, child) => {
-        const value = parseInt(child.getAttribute('data-meme-id'));
-        return !isNaN(value) && value < min ? value : min;
+        const value = parseInt(child.getAttribute('data-meme-id'), 10);
+        return !Number.isNaN(value) && value < min ? value : min;
     }, Infinity);
     if (new_last_meme_id === Infinity) {
         throw new Error("The retrieval of the last meme ID has resulted in Infinity. This should not happen.");
@@ -51,7 +58,7 @@ function retrieveLastMemeId(memes_container) {
  */
 function isAllChildrenAlerts(parent) {
     for (const child of parent.children) {
-        if (child.role !== "alert") {
+        if (child.getAttribute('role') !== "alert") {
             return false;
         }
     }
@@ -63,8 +70,8 @@ async function toggleLike() {
         throw new Error("The CSRF token is null! This should never happen.");
     }
 
-    const memeId = parseInt(this.getAttribute("data-meme-id"));
-    if (memeId === NaN) {
+    const memeId = parseInt(this.getAttribute("data-meme-id"), 10);
+    if (Number.isNaN(memeId)) {
         throw new Error("The element that triggered this function does not have the 'data-meme-id property set correctly.'");
     }
 
@@ -81,6 +88,7 @@ async function toggleLike() {
 
     if (response.status === 401) {
         window.location.assign("/login");
+        return;
     }
 
     const responseContent = await response.text();
@@ -99,17 +107,17 @@ async function toggleLike() {
     this.replaceWith(newButton);
 }
 
-function load_new_page() {
-    if (all_memes_loaded === true) {
+async function load_new_page() {
+    if (all_memes_loaded === true || page_load_in_flight === true) {
         return;
     }
 
     if (last_meme_id === null) {
-        throw new Error("The infinite scroll load_new_page function was called while the last_meme_id is null. This should never happen.");
+        return;
     }
 
     const meme = document.querySelector(`#memes [data-meme-id='${last_meme_id}']`)
-    if (isInViewport(meme) === false) {
+    if (!meme || isInViewport(meme) === false) {
         return;
     }
 
@@ -120,20 +128,33 @@ function load_new_page() {
         url += '?last_id=' + last_meme_id;
     }
 
-    fetch(url).then((response) => {
+    page_load_in_flight = true;
+    try {
+        const response = await fetch(url);
         if (!response.ok) {
             all_memes_loaded = true;
-            throw new Error(`Failed to load a new page of memes. Error: ${response.statusText}`)
+            throw new Error(`Failed to load a new page of memes. Error: ${response.statusText}`);
         }
-        return response.text()
-    }).then((response) => {
-        if (response.trim() === '') {
+        const responseText = await response.text();
+        if (responseText.trim() === '') {
             all_memes_loaded = true;
             return;
         }
-        const newDoc = new DOMParser().parseFromString(response, "text/html");
-        last_meme_id = retrieveLastMemeId(newDoc.body);
+        const newDoc = new DOMParser().parseFromString(responseText, "text/html");
         const memes = document.getElementById('memes');
-        memes.innerHTML += response;
-    });
+        const fragment = document.createDocumentFragment();
+        const addedNodes = [];
+        for (const child of Array.from(newDoc.body.children)) {
+            fragment.appendChild(child);
+            addedNodes.push(child);
+        }
+        last_meme_id = retrieveLastMemeId(newDoc.body);
+        memes.appendChild(fragment);
+        for (const node of addedNodes) {
+            styleMemeUsernames(node);
+            bindLikeButtons(node);
+        }
+    } finally {
+        page_load_in_flight = false;
+    }
 }

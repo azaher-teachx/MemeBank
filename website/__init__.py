@@ -7,6 +7,7 @@ from .database import initialize_database
 from .uploads import initialize_uploads
 from .forms import initialize_forms
 from .templates import initialize_templates
+from .extensions import limiter
 
 from .config import Config, DevelopmentConfig
 
@@ -18,6 +19,8 @@ def create_app(config: Config | None = None) -> Flask:
     app.config['MAX_CONTENT_LENGTH'] = 25165824
 
     initialize_database(app, config.DB_PATH)
+
+    limiter.init_app(app)
 
     initialize_controllers(app)
 
