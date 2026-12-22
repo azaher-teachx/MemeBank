@@ -28,6 +28,32 @@ Set `FLASK_ENV=production` (and a strong `SECRET_KEY`) to run with production co
 2. Run the `run_tests.py` in the root of the repository.
 3. It will use coverage to analyse the code coverage of the unit tests and provide a html report in the `htmlcov` directory.
 
+### Running Playwright End-to-End Tests
+
+The `e2e/` suite covers most user-facing flows in a real Chromium browser (pytest + pytest-playwright). Each test gets an isolated temporary database and upload directory.
+
+```shell
+pip install -r requirements.dev.txt
+python -m playwright install --with-deps chromium
+pytest e2e
+```
+
+Or use the helper script:
+
+```shell
+./scripts/run_e2e.sh
+```
+
+Useful options:
+
+```shell
+pytest e2e -q                     # quiet summary
+pytest e2e/test_auth.py -k login  # one file / filter
+pytest e2e --headed               # watch the browser
+```
+
+Unit tests (`run_tests.py` / `tests/`) stay separate and do not launch a browser. Legacy Selenium cases under `tests_e2e/` are not part of this suite.
+
 ### Reset All User Content
 
 Delete `website/database/database.db` and delete all images from `website/uploads/memes` and `website/uploads/profiles`.
