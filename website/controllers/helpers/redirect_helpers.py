@@ -1,6 +1,6 @@
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urljoin, urlparse, urlsplit
 
-from flask import request
+from flask import request, url_for
 
 
 def is_safe_redirect_url(target: str | None) -> bool:
@@ -30,3 +30,18 @@ def safe_redirect_target(target: str | None, fallback: str) -> str:
     if is_safe_redirect_url(target):
         return target  # type: ignore[return-value]
     return fallback
+
+
+def fragment_return_path(fallback: str | None = None) -> str:
+    """Best-effort path to return to after a non-fragment form POST."""
+    home = fallback or url_for('public.home')
+    hinted = request.headers.get('X-FX-Current-URL', '')
+    if hinted:
+        return safe_redirect_target(hinted, home)
+    parts = urlsplit(request.referrer or '')
+    if parts.path.startswith('/') and (not parts.netloc or parts.netloc == request.host):
+        path = parts.path
+        if parts.query:
+            path = f'{path}?{parts.query}'
+        return safe_redirect_target(path, home)
+    return home

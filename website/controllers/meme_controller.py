@@ -2,6 +2,7 @@ from sqlalchemy import desc, func
 from flask import Blueprint, render_template, request, redirect, flash, abort, send_from_directory
 from flask_login import current_user
 from flask.helpers import url_for
+from flask_fragments import fx
 from ..database.meme_model import Meme
 from ..database.tag_model import Tag
 from ..database import db
@@ -10,8 +11,9 @@ from ..forms.meme_upload_form import MemeUploadForm
 from ..forms import flash_errors
 from ..uploads.meme_uploads import meme_uploads
 from .helpers.login_helpers import login_required
-from .helpers.id_helpers import parse_int_id
-from .helpers.pagination_helpers import meme_before_cursor
+from .helpers.id_helpers import parse_int_id, parse_cursor_id
+from .helpers.pagination_helpers import meme_before_cursor, paginate_query
+from .helpers.redirect_helpers import fragment_return_path
 from ..extensions import limiter
 import uuid
 import json
@@ -111,22 +113,30 @@ def view_meme(id):
 def toggleLike():
     if not current_user.is_authenticated:
         flash('Please log in to start liking memes!', 'error')
-        abort(401)
+        return fx.redirect(
+            url_for('account.login', next=fragment_return_path()),
+            status=401,
+        )
     meme_id = parse_int_id(request.form.get('id'))
     if meme_id is None:
         flash('There was an error while processing your request, please try again.', 'error')
-        return render_template('components/messages_snippet.html'), 400
+        return fx.error(400)
     meme = Meme.query.filter_by(id=meme_id).first()
     if not meme:
         flash('Unable to locate meme, it may have been deleted.', 'error')
-        return render_template('components/messages_snippet.html'), 404
-    
+        return fx.error(404)
+
     if current_user in meme.users_liked:
         meme.users_liked.remove(current_user)
     else:
         meme.users_liked.append(current_user)
     db.session.commit()
-    return render_template('components/like_button_snippet.html', meme=MemeType(meme))
+
+    if not fx.is_fragment:
+        return redirect(fragment_return_path())
+    return fx.response(
+        fx.render_partial('components/like_button_snippet.html', meme=MemeType(meme)),
+    )
 
 @meme_blueprint.route('/search', methods=['GET'])
 def search_endpoint():
@@ -144,32 +154,30 @@ def search_endpoint():
         flash('Invalid Search!', category='error')
         return redirect(url_for('public.home'))
 
-    last_id_str = request.args.get('last_id')
-    last_id = parse_int_id(last_id_str) if last_id_str is not None else None
-    if last_id_str is not None and last_id is None:
-        abort(400)
-    
-    combined_memes = search(split_tags, last_id)
+    last_id = fx.cursor('last_id', parse=parse_cursor_id)
+    combined_memes, next_id = search(split_tags, last_id)
     memesT = convert_to_memetype(combined_memes)
-    if last_id is None:
-        result = {'search': tags, 'memes': memesT}
-        return render_template('meme/search.html', res=result)
-    return render_template('components/meme_page.html', memes=memesT)
+    result = {'search': tags, 'memes': memesT}
+    return fx.render(
+        'meme/search.html',
+        block='meme_page',
+        res=result,
+        next_id=next_id,
+    )
 
-def search(split_tags: list[str], last_id: int | None):
-    multi_memes = []
+def search(split_tags: list[str], last_id: int | None) -> tuple[list, int | None]:
     lowered = [tag.lower() for tag in split_tags]
     db_tags = db.session.query(Tag).filter(func.lower(Tag.name).in_(lowered)).all()
     if len(db_tags) == 0:
-        return multi_memes
-    
+        return [], None
+
     tag_ids = [db_tag.id for db_tag in db_tags]
-    query = db.session.query(Meme).filter(Meme.tags.any(Tag.id.in_(tag_ids))).order_by(desc(Meme.date), desc(Meme.id))
-    if last_id is None:
-        return query.limit(20).all()
-
-    last_meme = db.session.query(Meme).filter(Meme.id == last_id).first()
-    if not last_meme:
-        return multi_memes
-
-    return query.filter(meme_before_cursor(last_meme)).limit(20).all()
+    query = db.session.query(Meme).filter(Meme.tags.any(Tag.id.in_(tag_ids))).order_by(
+        desc(Meme.date), desc(Meme.id)
+    )
+    if last_id is not None:
+        last_meme = db.session.query(Meme).filter(Meme.id == last_id).first()
+        if not last_meme:
+            return [], None
+        query = query.filter(meme_before_cursor(last_meme))
+    return paginate_query(query)

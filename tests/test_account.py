@@ -186,6 +186,20 @@ class AccountTests(BaseTestClass):
         self.assertIn(f'data-meme-id="{expected_id}"', response.text)
         self.assertNotIn(f'data-meme-id="{last_id}"', response.text)
 
+    def test_profile_fragment_lazy_load(self):
+        user_id = self.createTestUser()
+        expected_id = self.createTestMeme(user_id, 'test meme one')
+        last_id = self.createTestMeme(user_id, 'test meme two')
+        response = self.client.get(
+            f'/profile/{AccountTests.TEST_USERNAME_TEMPLATE.format(user_id)}?last_id={last_id}',
+            headers={'X-FX-Request': 'true'},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(f'data-meme-id="{expected_id}"', response.text)
+        self.assertNotIn(f'data-meme-id="{last_id}"', response.text)
+        self.assertNotIn('<!DOCTYPE html>', response.text)
+        self.assertNotIn('profile-info-box', response.text)
+
     def test_profile_meme_lazy_load_nonexistent(self):
         user_id = self.createTestUser()
         response = self.client.get(f'/profile/{AccountTests.TEST_USERNAME_TEMPLATE.format(user_id)}?last_id=1')

@@ -1,0 +1,4 @@
+{% import "components/message-components.html" as message_comps %}
+{% for category, message in messages %}
+    {{ message_comps.message_banner(category, message) }}
+{% endfor %}

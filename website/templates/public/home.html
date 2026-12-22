@@ -1,5 +1,4 @@
 {% extends 'main_base.html' %}
-{% import "components/meme-components.html" as meme_comps %}
 
 {% block title %}Home{% endblock %}
 
@@ -14,9 +13,16 @@
     <p class="empty-state w-100">No memes have been uploaded yet. Be the first to share one!</p>
   {% endif %}
   <div id="memes" class="meme-container">
-    {% for meme in memes %}
-      {{ meme_comps.meme_preview(meme) }}
-    {% endfor %}
+    {% block meme_page %}
+      {# Import inside the block: jinja2-fragments block renders omit top-level imports. #}
+      {% import "components/meme-components.html" as meme_comps %}
+      {% for meme in memes %}
+        {{ meme_comps.meme_preview(meme) }}
+      {% endfor %}
+      {% if next_id %}
+        {{ meme_comps.meme_load_more(url_for('public.home', last_id=next_id)) }}
+      {% endif %}
+    {% endblock %}
   </div>
 {% endblock %}
 {% block scripts %}

@@ -21,6 +21,9 @@ class PublicTests(BaseTestClass):
         self.assertEqual(response.status_code, 200)
         self.assertIn('memes', response.text)
         self.assertIn(f'data-meme-id="{meme_id}"', response.text)
+        self.assertIn('/fx/', response.text)
+        self.assertIn('csrf-token', response.text)
+        self.assertIn('data-fx-post', response.text)
 
     def test_home_meme_lazy_load(self):
         user_id = self.createTestUser()
@@ -30,6 +33,30 @@ class PublicTests(BaseTestClass):
         self.assertEqual(response.status_code, 200)
         self.assertIn(f'data-meme-id="{expected_id}"', response.text)
         self.assertNotIn(f'data-meme-id="{last_id}"', response.text)
+
+    def test_home_fragment_lazy_load(self):
+        user_id = self.createTestUser()
+        expected_id = self.createTestMeme(user_id, 'test meme one')
+        last_id = self.createTestMeme(user_id, 'test meme two')
+        response = self.client.get(
+            f'/?last_id={last_id}',
+            headers={'X-FX-Request': 'true'},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(f'data-meme-id="{expected_id}"', response.text)
+        self.assertNotIn(f'data-meme-id="{last_id}"', response.text)
+        self.assertNotIn('<!DOCTYPE html>', response.text)
+        self.assertIn('Vary', response.headers)
+        self.assertIn('X-FX-Request', response.headers.get('Vary', ''))
+
+    def test_home_load_more_sentinel(self):
+        user_id = self.createTestUser()
+        for index in range(21):
+            self.createTestMeme(user_id, f'tag {index}')
+        response = self.client.get('/')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('data-fx-trigger="revealed"', response.text)
+        self.assertIn('Load more', response.text)
 
     def test_home_meme_lazy_load_nonexistent(self):
         response = self.client.get('/?last_id=1')

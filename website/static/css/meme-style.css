@@ -42,3 +42,15 @@
 .meme-username:hover {
     filter: brightness(70%)
 }
+.like-form {
+    display: inline-flex;
+    margin: 0;
+}
+.load-more {
+    display: block;
+    width: 100%;
+    flex: 1 0 100%;
+    text-align: center;
+    padding: 1rem 0 1.5rem;
+    color: inherit;
+}

@@ -1,6 +1,9 @@
 from sqlalchemy import and_, func, or_
+from sqlalchemy.orm import Query
 
 from ...database.meme_model import Meme
+
+PAGE_SIZE = 20
 
 
 def meme_before_cursor(last_meme: Meme):
@@ -14,3 +17,12 @@ def meme_before_cursor(last_meme: Meme):
         func.julianday(Meme.date) < cursor_day,
         and_(func.julianday(Meme.date) == cursor_day, Meme.id < last_meme.id),
     )
+
+
+def paginate_query(query: Query, *, page_size: int = PAGE_SIZE) -> tuple[list, int | None]:
+    """Return one page of rows plus the next cursor id when more remain."""
+    window = query.limit(page_size + 1).all()
+    has_more = len(window) > page_size
+    page = window[:page_size]
+    next_id = page[-1].id if has_more and page else None
+    return page, next_id

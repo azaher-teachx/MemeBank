@@ -10,3 +10,4 @@ python-dotenv==1.2.1
 humanize==4.15.0
 pillow==12.1.0
 pathvalidate==3.3.1
+flask-fragments @ git+https://github.com/azaher-teachx/flask-fragments.git@287ecc1886d07c27ce41bced1fed190beba95096

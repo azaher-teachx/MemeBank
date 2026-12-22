@@ -7,7 +7,7 @@ from .database import initialize_database
 from .uploads import initialize_uploads
 from .forms import initialize_forms
 from .templates import initialize_templates
-from .extensions import limiter
+from .extensions import limiter, fragments
 
 from .config import Config, DevelopmentConfig
 
@@ -17,6 +17,11 @@ def create_app(config: Config | None = None) -> Flask:
     app = Flask(__name__)
     app.config.from_object(config)
     app.config['MAX_CONTENT_LENGTH'] = 25165824
+    app.config.setdefault('FRAGMENTS_ERROR_TARGET', '#messages-container')
+    app.config.setdefault('FRAGMENTS_ERROR_TEMPLATE', 'components/messages_snippet.html')
+    app.config.setdefault('FRAGMENTS_FLASH_TEMPLATE', 'components/flash_messages.html')
+    app.config.setdefault('FRAGMENTS_AUTO_FLASH', True)
+    app.config.setdefault('FRAGMENTS_CSRF_HEADER', 'X-CSRFToken')
 
     initialize_database(app, config.DB_PATH)
 
@@ -34,6 +39,9 @@ def create_app(config: Config | None = None) -> Flask:
     @login_manager.user_loader
     def load_user(id):
         return db.session.get(User, int(id))
+
+    # After LoginManager so flask-fragments can install the unauthorized handler.
+    fragments.init_app(app)
     
     assets_dir = path.join(path.dirname(path.realpath(__file__)), 'assets')
     app.config['ASSETS_DIR_PATH'] = assets_dir

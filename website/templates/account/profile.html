@@ -1,5 +1,4 @@
 {% extends 'main_base.html' %}
-{% import "components/meme-components.html" as meme_comps %}
 
 {% block title %}{{user.username}}{% endblock %}
 {% block head %}
@@ -46,9 +45,16 @@
       <p class="empty-state w-100">This user has not uploaded any memes yet.</p>
     {% endif %}
     <div id="memes" class="meme-container">
-        {% for meme in user.memes %}
-            {{ meme_comps.meme_preview(meme) }}
-        {% endfor %}
+        {% block meme_page %}
+          {# Import inside the block: jinja2-fragments block renders omit top-level imports. #}
+          {% import "components/meme-components.html" as meme_comps %}
+          {% for meme in user.memes %}
+              {{ meme_comps.meme_preview(meme) }}
+          {% endfor %}
+          {% if next_id %}
+            {{ meme_comps.meme_load_more(url_for('account.profile', username=user.username, last_id=next_id)) }}
+          {% endif %}
+        {% endblock %}
     </div>
   </div>
 {% endblock %}

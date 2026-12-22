@@ -11,6 +11,8 @@ To run the package you must install the dependencies using:
 pip install -r requirements.txt
 ```
 
+Infinite scroll and like updates use [flask-fragments](https://github.com/azaher-teachx/flask-fragments) (pinned in `requirements.txt` from GitHub; it is not on PyPI).
+
 ### Running the Development Web Server
 
 1. Install the project dependencies using the command above.

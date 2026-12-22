@@ -90,9 +90,14 @@ class MemeTests(BaseTestClass):
         user_id = self.createTestUser()
         meme_id = self.createTestMeme(user_id, "test meme")
         with self.logged_in_context(user_id):
-            response = self.client.post("/api/toggleLike", data=dict(id=meme_id))
+            response = self.client.post(
+                "/api/toggleLike",
+                data=dict(id=meme_id),
+                headers={"X-FX-Request": "true"},
+            )
             self.assertEqual(response.status_code, 200)
             self.assertIn("#unlike-icon", response.text)
+            self.assertIn("like-form", response.text)
 
     def test_unlike_meme(self):
         """Test unliking a meme"""
@@ -100,7 +105,11 @@ class MemeTests(BaseTestClass):
         meme_id = self.createTestMeme(user_id, "test meme")
         self.likeMeme(meme_id, user_id)
         with self.logged_in_context(user_id):
-            response = self.client.post("/api/toggleLike", data=dict(id=meme_id))
+            response = self.client.post(
+                "/api/toggleLike",
+                data=dict(id=meme_id),
+                headers={"X-FX-Request": "true"},
+            )
             self.assertEqual(response.status_code, 200)
             self.assertIn("#like-icon", response.text)
 
@@ -108,19 +117,58 @@ class MemeTests(BaseTestClass):
         user_id = self.createTestUser()
         meme_id = self.createTestMeme(user_id, "test meme")
         response = self.client.post("/api/toggleLike", data=dict(id=meme_id))
+        self.assertEqual(response.status_code, 302)
+        self.assertStartsWith(response.location, "/login")
+
+    def test_toggleLike_logged_out_fragment(self):
+        user_id = self.createTestUser()
+        meme_id = self.createTestMeme(user_id, "test meme")
+        response = self.client.post(
+            "/api/toggleLike",
+            data=dict(id=meme_id),
+            headers={"X-FX-Request": "true"},
+        )
         self.assertEqual(response.status_code, 401)
+        self.assertStartsWith(response.headers.get("X-FX-Redirect", ""), "/login")
 
     def test_toggleLike_invalid_request(self):
         user_id = self.createTestUser()
         with self.logged_in_context(user_id):
-            response = self.client.post("/api/toggleLike", data=dict())
+            response = self.client.post(
+                "/api/toggleLike",
+                data=dict(),
+                headers={"X-FX-Request": "true"},
+            )
             self.assertEqual(response.status_code, 400)
+            self.assertEqual(response.headers.get("X-FX-Retarget"), "#messages-container")
+            self.assertEqual(response.headers.get("X-FX-Swap"), "append")
+            self.assertIn("role=\"alert\"", response.text)
 
     def test_toggleLike_nonexistent_meme(self):
         user_id = self.createTestUser()
         with self.logged_in_context(user_id):
-            response = self.client.post("/api/toggleLike", data=dict(id=1))
+            response = self.client.post(
+                "/api/toggleLike",
+                data=dict(id=1),
+                headers={"X-FX-Request": "true"},
+            )
             self.assertEqual(response.status_code, 404)
+            self.assertEqual(response.headers.get("X-FX-Retarget"), "#messages-container")
+            self.assertIn("Unable to locate meme", response.text)
+
+    def test_search_fragment_lazy_load(self):
+        user_id = self.createTestUser()
+        expected_id = self.createTestMeme(user_id, "testtag")
+        last_id = self.createTestMeme(user_id, "testtag")
+        response = self.client.get(
+            f"/search?search=testtag&last_id={last_id}",
+            headers={"X-FX-Request": "true"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(f'data-meme-id="{expected_id}"', response.text)
+        self.assertNotIn(f'data-meme-id="{last_id}"', response.text)
+        self.assertNotIn("<!DOCTYPE html>", response.text)
+        self.assertNotIn("Search Results For", response.text)
 
     def test_upload_meme(self):
         user_id = self.createTestUser()

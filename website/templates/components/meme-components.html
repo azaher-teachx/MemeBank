@@ -7,7 +7,14 @@
 {% endmacro %}
 
 {% macro meme_like_button(meme) %}
-    <button type="button" data-meme-id="{{meme.id}}" data-liked="{{meme.liked}}" data-role="like-button" class="d-flex flex-nowrap align-items-center icon-button white-icon-button mt-0-1" aria-label="{% if meme.liked %}Unlike meme{% else %}Like meme{% endif %}">
+<form class="like-form" method="post" action="{{ url_for('meme.toggleLike') }}"
+      data-fx-post="{{ url_for('meme.toggleLike') }}"
+      data-fx-target="this"
+      data-fx-swap="replace"
+      data-fx-disable>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="id" value="{{ meme.id }}">
+    <button type="submit" data-meme-id="{{meme.id}}" data-liked="{{meme.liked}}" data-role="like-button" class="d-flex flex-nowrap align-items-center icon-button white-icon-button mt-0-1" aria-label="{% if meme.liked %}Unlike meme{% else %}Like meme{% endif %}" aria-pressed="{{ 'true' if meme.liked else 'false' }}">
         <span class="mx-1 my-0">{{meme.likes}}</span>
         {% if meme.liked %}
             <svg class="square-1-12" fill="currentColor" aria-hidden="true"><use href="{{url_for('static', filename='sprites/meme-icons.svg')}}#unlike-icon"></use></svg>
@@ -15,7 +22,16 @@
             <svg class="square-1-12" fill="currentColor" aria-hidden="true"><use href="{{url_for('static', filename='sprites/meme-icons.svg')}}#like-icon"></use></svg>
         {% endif %}
     </button>
-{% endmacro%}
+</form>
+{% endmacro %}
+
+{% macro meme_load_more(more_url) %}
+<a class="load-more" href="{{ more_url }}"
+   data-fx-get="{{ more_url }}"
+   data-fx-trigger="revealed"
+   data-fx-swap="replace"
+   data-fx-target="this">Load more</a>
+{% endmacro %}
 
 {% macro meme_preview(meme) %}
 <div class="meme font-size-1-12 rounded" data-meme-id="{{meme.id}}">

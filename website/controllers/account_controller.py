@@ -15,9 +15,10 @@ from ..uploads.profile_uploads import profile_uploads
 from .helpers.anonymous_only import anonymous_only
 from .helpers.login_helpers import is_login_required, login_required
 from .helpers.redirect_helpers import safe_redirect_target
-from .helpers.id_helpers import parse_int_id
-from .helpers.pagination_helpers import meme_before_cursor
+from .helpers.id_helpers import parse_int_id, parse_cursor_id
+from .helpers.pagination_helpers import meme_before_cursor, paginate_query
 from ..extensions import limiter
+from flask_fragments import fx
 
 account_blueprint = Blueprint('account', __name__)
 
@@ -102,23 +103,23 @@ def profile(username):
     user = db.session.query(User).filter(func.lower(User.username)==username.lower()).first()
     if not user:
         abort(404)
-    last_id = parse_int_id(request.args.get('last_id'))
-    if request.args.get('last_id') and last_id is None:
-        abort(400)
-    if last_id is None:
-        memes = db.session.query(Meme).filter(Meme.user_id==user.id).order_by(desc(Meme.date), desc(Meme.id)).limit(20).all()
-        userT = UserType(user, memes)
-        return render_template('account/profile.html',user=userT)
-    # Page is requesting more memes
-    last_meme = db.session.query(Meme).filter(Meme.id == last_id).first()
-    if not last_meme:
-        abort(404)
-    memes = db.session.query(Meme).order_by(desc(Meme.date), desc(Meme.id)).filter(
-        Meme.user_id==user.id,
-        meme_before_cursor(last_meme),
-    ).limit(20).all()
-    memesT = convert_to_memetype(memes)
-    return render_template('components/meme_page.html', memes=memesT)
+    last_id = fx.cursor('last_id', parse=parse_cursor_id)
+    query = db.session.query(Meme).filter(Meme.user_id == user.id).order_by(
+        desc(Meme.date), desc(Meme.id)
+    )
+    if last_id is not None:
+        last_meme = db.session.query(Meme).filter(Meme.id == last_id).first()
+        if not last_meme:
+            abort(404)
+        query = query.filter(meme_before_cursor(last_meme))
+    memes, next_id = paginate_query(query)
+    userT = UserType(user, memes)
+    return fx.render(
+        'account/profile.html',
+        block='meme_page',
+        user=userT,
+        next_id=next_id,
+    )
 
 @account_blueprint.route('/profile/image/<path:id>')
 def get_profile_image(id):
