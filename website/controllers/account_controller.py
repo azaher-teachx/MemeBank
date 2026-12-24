@@ -26,7 +26,7 @@ INVALID_CREDENTIALS_MESSAGE = 'Invalid email/username or password.'
 
 @account_blueprint.route('/register', methods=['GET', 'POST'])
 @anonymous_only
-@limiter.limit("10 per minute")
+@limiter.limit("10 per minute", methods=["POST"])
 def register():
     register_form: RegisterForm = RegisterForm()
     if register_form.validate_on_submit():
@@ -59,7 +59,7 @@ def register():
 
 @account_blueprint.route('/login', methods=['GET', 'POST'])
 @anonymous_only
-@limiter.limit("10 per minute")
+@limiter.limit("10 per minute", methods=["POST"])
 def login():
     login_form: LoginForm = LoginForm(formdata=request.form)
     if login_form.validate_on_submit():

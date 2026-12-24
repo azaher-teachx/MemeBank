@@ -40,6 +40,11 @@
     z-index: 2;
     position: relative;
   }
+  .image-area img:not([src]),
+  .image-area img[src=""] {
+    /* Override Bootstrap .d-block so an empty preview does not show a broken icon. */
+    display: none !important;
+  }
   .tag-container {
     width: min(100%, 400px);
   }
@@ -75,7 +80,6 @@
 {% block scripts %}
 {{ super() }}
 <script src="https://cdn.jsdelivr.net/npm/@yaireo/tagify@4.39.0/dist/tagify.min.js" integrity="sha384-ZFCG0GBqsg1s2nlhK1bxVFH+CsSb0rKEzi9b1yhH3cZbG4P5cR4HJH/p3IsG1rdw" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/@yaireo/tagify@4.39.0/dist/tagify.polyfills.min.js" integrity="sha384-VkXhedytlCLOD+K9POE4wYLCN7t6cLHVv8I9w0+LKjTLSpA70A7PG4P4O78S9G2B" crossorigin="anonymous"></script>
 <script type="module" src="{{ url_for('static', filename='js/upload-script.js') }}"></script>
 <script type="module" src="{{ url_for('static', filename='js/form-script.js') }}"></script>
 {% endblock %}

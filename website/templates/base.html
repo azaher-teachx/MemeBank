@@ -34,7 +34,8 @@
             <div class="d-flex navbar-item">
                 <form class="d-inline-flex me-1" action="/search" method="GET">
                     <input name="search" type="text" class="form-control mr-sm-2" placeholder="Search Tags"
-                        control-id="ControlID-1" required aria-label="Search tags">
+                        control-id="ControlID-1" required aria-label="Search tags"
+                        value="{{ request.args.get('search', '') }}">
                     <button type="submit" class="btn btn-outline-light mx-1" control-id="ControlID-2">Search</button>
                 </form>
                 <div class="navbar-item ml-2 dropdown">

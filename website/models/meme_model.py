@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from flask_login import current_user
 import humanize
 import datetime
+import os
 
 from ..database.meme_model import Meme
 from .tag_model import convert_to_tagtype, TagType
@@ -10,6 +11,7 @@ from .tag_model import convert_to_tagtype, TagType
 class MemeType():
     id:int
     url:str
+    download_name: str
     tags: list[TagType]
     liked: bool
     likes: int
@@ -25,6 +27,8 @@ class MemeType():
         a MemeType object.'''
         self.id = meme.id
         self.url = f'/meme/image/{meme.id}'
+        extension = os.path.splitext(meme.url)[1] or '.jpg'
+        self.download_name = f'meme_{meme.id}{extension}'
         self.tags = convert_to_tagtype(meme.tags) # type: ignore
         self.liked = current_user in meme.users_liked # type: ignore
         self.likes = len(meme.users_liked) # type: ignore

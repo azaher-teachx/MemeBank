@@ -9,7 +9,7 @@ class AccountSettingsForm(FlaskForm):
     current_password = PasswordField(
         'Current Password',
         validators=[Optional()],
-        render_kw={"placeholder": "Required only when changing password"},
+        render_kw={"placeholder": "Required when changing email or password"},
     )
     new_password = PasswordField(
         'New Password',

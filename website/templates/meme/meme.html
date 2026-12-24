@@ -19,7 +19,7 @@
       <p class="m-0" title="Posted at {{meme.formatted_date}}">{{ meme.relative_date }}</p>
       <div class="d-flex">
         {{ meme_comps.meme_like_button(meme) }}
-        <a href="{{meme.url}}" download="meme_{{meme.id}}.jpg" class="mx-1 white-icon-button icon-button" aria-label="Download meme">
+        <a href="{{meme.url}}" download="{{meme.download_name}}" class="mx-1 white-icon-button icon-button" aria-label="Download meme">
           <svg class="square-1-12" fill="currentColor" aria-hidden="true">
             <use href="{{url_for('static', filename='sprites/meme-icons.svg')}}#download-icon"></use>
           </svg>

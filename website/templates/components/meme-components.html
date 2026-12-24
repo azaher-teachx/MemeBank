@@ -40,7 +40,7 @@
     </a>
     <div class="px-2 mt-3 mb-2">
         <a href="/profile/{{meme.username | urlencode}}" data-username-color="{{meme.username_colour}}" class="meme-username">{{meme.username}}</a>
-        <div class="d-flex flex-nowrap align-items-center justify-content-between">
+        <div class="meme-meta-row">
             {{ meme_tags(meme.tags) }}
             {{ meme_like_button(meme) }}
         </div>

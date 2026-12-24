@@ -19,11 +19,12 @@
     {{ form.email(class="form-control") }}
   </div>
   <hr>
-  <p class="text-muted">Change password (optional)</p>
+  <p class="text-muted">Current password is required when changing email or password.</p>
   <div class="mb-3">
     {{ form.current_password.label(class="form-label") }}
     {{ form.current_password(class="form-control") }}
   </div>
+  <p class="text-muted">Change password (optional)</p>
   <div class="mb-3">
     {{ form.new_password.label(class="form-label") }}
     {{ form.new_password(class="form-control") }}

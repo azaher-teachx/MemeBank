@@ -3,12 +3,17 @@ from flask_wtf.file import FileField, FileRequired, FileAllowed
 from wtforms import StringField, SubmitField
 from wtforms.validators import DataRequired, ValidationError
 import json
-import re
 
 from ..uploads.meme_uploads import meme_uploads
 
 # Commas separate multi-tag searches in URLs, so tag values must not contain them.
-TAG_VALUE_PATTERN = re.compile(r'^[^,]{1,100}$')
+MAX_TAG_LENGTH = 100
+
+
+def normalize_tag_value(value: str) -> str:
+    """Strip surrounding whitespace and a leading hash used in tag entry UI."""
+    return value.strip().lstrip('#')
+
 
 class MemeUploadForm(FlaskForm):
     meme = FileField('Choose image', validators=[FileRequired(), FileAllowed(meme_uploads.extensions, 'Images only!')])
@@ -30,11 +35,16 @@ class MemeUploadForm(FlaskForm):
             if not isinstance(tag_data, dict) or 'value' not in tag_data:
                 raise ValidationError('Tags were not in a valid format.')
             value = tag_data['value']
-            if not isinstance(value, str) or not TAG_VALUE_PATTERN.match(value.strip()):
+            if not isinstance(value, str):
+                raise ValidationError('Tags were not in a valid format.')
+            normalized = normalize_tag_value(value)
+            if not normalized or ',' in normalized:
                 raise ValidationError('Tags cannot be empty or contain commas.')
+            if len(normalized) > MAX_TAG_LENGTH:
+                raise ValidationError(f'Tags cannot be longer than {MAX_TAG_LENGTH} characters.')
 
     def get_tags(self):
         if not self.tags.validate(self):
             raise RuntimeError("Form does not contain valid data. Cannot retrieve tags.")
         tags_data = json.loads(self.tags.data) # type: ignore
-        return [tag_data["value"].strip() for tag_data in tags_data]
+        return [normalize_tag_value(tag_data["value"]) for tag_data in tags_data]

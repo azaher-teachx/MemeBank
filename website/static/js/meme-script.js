@@ -1,4 +1,11 @@
 function styleMemeUsernames(root = document) {
+    if (!root) {
+        return;
+    }
+    // Document nodes (nodeType 9) are not elements; search from documentElement/body.
+    if (root.nodeType === 9) {
+        root = root.documentElement || root.body;
+    }
     if (!root || root.nodeType !== 1) {
         return;
     }

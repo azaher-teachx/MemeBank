@@ -33,9 +33,9 @@ def profile_settings():
         if form.profile_image.data:
             file_name = f"profile_{uuid.uuid4().hex}.jpg"
             try:
-                profile_uploads.save(form.profile_image.data.stream, file_name)
-            except ValueError:
-                flash('The uploaded profile image is not in a supported format.', category='error')
+                stored_name = profile_uploads.save(form.profile_image.data.stream, file_name)
+            except ValueError as exc:
+                flash(str(exc), category='error')
                 return render_template("settings/profile_settings.html", form=form)
             except Exception:
                 flash('There was an error while uploading your profile image.', category='error')
@@ -46,7 +46,7 @@ def profile_settings():
                     profile_uploads.delete(user.profile_url)
                 except ValueError:
                     pass
-            user.profile_url = file_name
+            user.profile_url = stored_name
 
         db.session.commit()
         flash('Profile settings saved.', category='success')
@@ -69,6 +69,7 @@ def account_settings():
     if form.validate_on_submit():
         user = db.session.get(User, current_user.id)
         new_email = form.email.data.strip()
+        email_changed = new_email.lower() != user.email.lower()
         email_taken = db.session.query(User).filter(
             func.lower(User.email) == new_email.lower(),
             User.id != user.id,
@@ -77,10 +78,17 @@ def account_settings():
             flash('Email already belongs to another account.', category='error')
             return render_template("settings/account_settings.html", form=form)
 
-        if form.new_password.data:
-            if not check_password_hash(user.password, form.current_password.data):
-                flash('Current password is incorrect.', category='error')
+        if email_changed or form.new_password.data:
+            if not form.current_password.data or not check_password_hash(
+                user.password, form.current_password.data
+            ):
+                if email_changed and not form.new_password.data:
+                    flash('Current password is required to change your email.', category='error')
+                else:
+                    flash('Current password is incorrect.', category='error')
                 return render_template("settings/account_settings.html", form=form)
+
+        if form.new_password.data:
             user.password = generate_password_hash(form.new_password.data)
 
         user.first_name = form.first_name.data.strip()

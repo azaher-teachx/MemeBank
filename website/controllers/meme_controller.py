@@ -1,4 +1,4 @@
-from sqlalchemy import desc, func
+from sqlalchemy import desc, func, or_
 from flask import Blueprint, render_template, request, redirect, flash, abort, send_from_directory
 from flask_login import current_user
 from flask.helpers import url_for
@@ -11,12 +11,14 @@ from ..forms.meme_upload_form import MemeUploadForm
 from ..forms import flash_errors
 from ..uploads.meme_uploads import meme_uploads
 from .helpers.login_helpers import login_required
-from .helpers.id_helpers import parse_int_id, parse_cursor_id
+from .helpers.id_helpers import parse_int_id, parse_cursor_id, is_oversized_digit_id
 from .helpers.pagination_helpers import meme_before_cursor, paginate_query
 from .helpers.redirect_helpers import fragment_return_path
 from ..extensions import limiter
 import uuid
 import json
+import os
+import re
 
 meme_blueprint = Blueprint('meme',__name__)
 
@@ -30,7 +32,6 @@ def upload_file():
     if upload_form.validate_on_submit():
         file_uuid = uuid.uuid4().hex
         file_name = f"meme_{file_uuid}.jpg"
-        meme_rec = Meme(user_id=current_user.id, url=file_name)
 
         try:
             tags = upload_form.get_tags()
@@ -38,22 +39,23 @@ def upload_file():
             flash('Tags were not in a valid format. Please try again.', category="error")
             return render_template('meme/upload.html', upload_form=upload_form)
 
+        file = upload_form.meme.data
+        try:
+            stored_name = meme_uploads.save(file.stream, file_name)
+        except ValueError as exc:
+            flash(str(exc), category="error")
+            return render_template('meme/upload.html', upload_form=upload_form)
+        except Exception:
+            flash('There was an error while uploading your meme. Please try again.', category="error")
+            return render_template('meme/upload.html', upload_form=upload_form)
+
+        meme_rec = Meme(user_id=current_user.id, url=stored_name)
         for tag in tags:
             dbTag = db.session.query(Tag).filter(func.lower(Tag.name)==tag.lower()).one_or_none()
             if not dbTag:
                 dbTag = Tag(name=tag)
             meme_rec.tags.append(dbTag)
 
-        file = upload_form.meme.data
-        try:
-            meme_uploads.save(file.stream, file_name)
-        except ValueError:
-            flash('The uploaded meme is not in a supported format. Please upload a proper image.', category="error")
-            return render_template('meme/upload.html', upload_form=upload_form)
-        except Exception:
-            flash('There was an error while uploading your meme. Please try again.', category="error")
-            return render_template('meme/upload.html', upload_form=upload_form)
-        
         db.session.add(meme_rec)
         db.session.commit()
         flash('Meme Successfully Uploaded!', category='success')
@@ -71,7 +73,10 @@ def delete_meme():
         return redirect(url_for("public.home")) # Should never happen
     meme_id = parse_int_id(id_str)
     if meme_id is None:
-        flash('There was an error while processing your request, please try again.', 'error')
+        if is_oversized_digit_id(id_str):
+            flash('Unable to locate meme, it may have been deleted.', 'error')
+        else:
+            flash('There was an error while processing your request, please try again.', 'error')
         return redirect(url_for("public.home"))
     meme_rec = db.session.query(Meme).filter(Meme.id == meme_id).one_or_none()
     if not meme_rec:
@@ -94,7 +99,12 @@ def get_meme_image(id):
     meme_rec = db.session.query(Meme).filter(Meme.id == meme_id).one_or_none()
     if not meme_rec:
         abort(404)
-    return send_from_directory(meme_uploads.destination, meme_rec.url, download_name=f"meme_{meme_rec.id}.jpg")
+    extension = os.path.splitext(meme_rec.url)[1] or '.jpg'
+    return send_from_directory(
+        meme_uploads.destination,
+        meme_rec.url,
+        download_name=f"meme_{meme_rec.id}{extension}",
+    )
 
 @meme_blueprint.route('/meme/<path:id>')
 def view_meme(id):
@@ -117,8 +127,12 @@ def toggleLike():
             url_for('account.login', next=fragment_return_path()),
             status=401,
         )
-    meme_id = parse_int_id(request.form.get('id'))
+    id_str = request.form.get('id')
+    meme_id = parse_int_id(id_str)
     if meme_id is None:
+        if is_oversized_digit_id(id_str):
+            flash('Unable to locate meme, it may have been deleted.', 'error')
+            return fx.error(404)
         flash('There was an error while processing your request, please try again.', 'error')
         return fx.error(400)
     meme = Meme.query.filter_by(id=meme_id).first()
@@ -149,7 +163,7 @@ def search_endpoint():
         flash('Invalid Search!', category='error')
         return redirect(url_for('public.home'))
 
-    split_tags = [tag.strip() for tag in tags.split(',') if tag.strip()]
+    split_tags = normalize_search_terms(tags)
     if not split_tags:
         flash('Invalid Search!', category='error')
         return redirect(url_for('public.home'))
@@ -165,9 +179,27 @@ def search_endpoint():
         next_id=next_id,
     )
 
+
+def normalize_search_terms(raw_query: str) -> list[str]:
+    """Split on commas/spaces, strip a leading #, and drop blanks."""
+    terms = []
+    for part in re.split(r'[,\s]+', raw_query):
+        cleaned = part.strip().lstrip('#')
+        if cleaned:
+            terms.append(cleaned)
+    return terms
+
+
+def _escape_like(term: str) -> str:
+    return term.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_')
+
+
 def search(split_tags: list[str], last_id: int | None) -> tuple[list, int | None]:
-    lowered = [tag.lower() for tag in split_tags]
-    db_tags = db.session.query(Tag).filter(func.lower(Tag.name).in_(lowered)).all()
+    like_filters = [
+        func.lower(Tag.name).like(f'%{_escape_like(tag.lower())}%', escape='\\')
+        for tag in split_tags
+    ]
+    db_tags = db.session.query(Tag).filter(or_(*like_filters)).all()
     if len(db_tags) == 0:
         return [], None
 

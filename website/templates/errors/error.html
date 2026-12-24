@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ status_code }} {{ error_title }}{% endblock %}
+
+{% block body %}
+<div class="d-flex flex-column align-items-center justify-content-center w-100 px-3 py-5 text-center">
+  <h1 class="display-5 mb-2">{{ status_code }}</h1>
+  <h2 class="h4 mb-3">{{ error_title }}</h2>
+  <p class="mb-4 text-secondary">{{ error_message }}</p>
+  <a href="/" class="btn btn-outline-light">Back to home</a>
+</div>
+{% endblock %}

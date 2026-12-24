@@ -16,25 +16,40 @@
     width: 332px;
     background-color: var(--secondary-background-color);
     transition: transform 0.15s ease-in-out;
+    overflow: hidden;
 }
 .meme:hover {
     transform: translateY(-4px) scale(1.015);
 }
 .meme img {
-    aspect-ratio: 1.35;
     width: 100%;
-    object-fit: cover;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    vertical-align: top;
 }
 .meme p {
     margin: 0;
+}
+.meme-meta-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-width: 0;
 }
 .tag-container {
     display: flex;
     flex-wrap: nowrap;
     overflow-x: auto;
+    min-width: 0;
+    flex: 1 1 auto;
 }
 .tag-container a {
     margin: 0 0.2rem;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 .meme-username {
     transition: filter 0.15s ease-in-out;
@@ -45,6 +60,7 @@
 .like-form {
     display: inline-flex;
     margin: 0;
+    flex-shrink: 0;
 }
 .load-more {
     display: block;
