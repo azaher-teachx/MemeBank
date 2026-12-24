@@ -21,3 +21,4 @@ class User(db.Model, UserMixin):
     created_at = db.Column(TimeStamp(timezone=True), default=func.now(), nullable=False)
 
     liked_memes = db.relationship('Meme', secondary=like_entries, back_populates='users_liked')
+    comments = db.relationship('Comment', back_populates='author')

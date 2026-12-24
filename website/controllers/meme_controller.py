@@ -117,7 +117,22 @@ def view_meme(id):
     if not meme:
         abort(404)
     memeT = MemeType(meme)
-    return render_template('meme/meme.html',meme=memeT)
+    from ..database.comment_model import Comment
+    from ..models.comment_model import build_comment_tree
+    from ..forms.comment_form import CommentForm
+    comments = (
+        db.session.query(Comment)
+        .filter(Comment.meme_id == meme.id)
+        .order_by(Comment.created_at.asc())
+        .all()
+    )
+    comment_tree = build_comment_tree(comments, meme.user_id)
+    return render_template(
+        'meme/meme.html',
+        meme=memeT,
+        comments=comment_tree,
+        comment_form=CommentForm(),
+    )
 
 @meme_blueprint.route('/api/toggleLike', methods=['POST'])
 def toggleLike():

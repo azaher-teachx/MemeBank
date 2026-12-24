@@ -10,7 +10,7 @@
 
 {% block content %}
 <div class="d-flex flex-column align-items-center font-size-1-12">
-  <div class="d-flex flex-column">
+  <div class="d-flex flex-column meme-detail">
     <a href="/profile/{{meme.username | urlencode}}" id="profile-username"
       data-username-color="{{meme.username_colour}}" class="meme-username">{{meme.username}}</a>
     <img class="rounded mw-100 mh-70vh" src="{{meme.url}}" alt="Meme {{meme.id}} image">
@@ -33,6 +33,9 @@
         {% endif %}
       </div>
     </div>
+    {% with meme_id=meme.id, meme_owner_id=meme.user_id %}
+      {% include "components/comment_section.html" %}
+    {% endwith %}
   </div>
 </div>
 <!-- Delete Modal -->
@@ -61,4 +64,5 @@
 {% block scripts %}
 {{ super() }}
 <script type="module" src="{{ url_for('static', filename='js/meme-script.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='js/comment-script.js') }}"></script>
 {% endblock %}

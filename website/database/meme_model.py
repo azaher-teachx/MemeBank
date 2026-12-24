@@ -15,3 +15,10 @@ class Meme(db.Model):
 
     uploader = db.relationship('User', back_populates='memes', foreign_keys=[user_id])
     users_liked = db.relationship('User', secondary=like_entries, back_populates='liked_memes')
+    comments = db.relationship(
+        'Comment',
+        back_populates='meme',
+        cascade='all, delete-orphan',
+        passive_deletes=True,
+        order_by='Comment.created_at',
+    )

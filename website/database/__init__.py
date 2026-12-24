@@ -1,4 +1,5 @@
-from sqlalchemy import MetaData
+from sqlalchemy import MetaData, event
+from sqlalchemy.engine import Engine
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate, stamp, upgrade
 from os import path
@@ -18,13 +19,23 @@ metadata = MetaData(naming_convention=convention)
 db = SQLAlchemy(metadata=metadata)
 migrate = Migrate()
 
+
+@event.listens_for(Engine, "connect")
+def _set_sqlite_pragma(dbapi_connection, connection_record):
+    """SQLite only enforces foreign keys when this pragma is on."""
+    if dbapi_connection.__class__.__module__.startswith("sqlite3"):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()
+
+
 def initialize_database(app, db_path):
     db_path = db_path or DB_PATH
 
     app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{db_path}'
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
-    from . import user_model, meme_model, tag_model
+    from . import user_model, meme_model, tag_model, comment_model  # noqa: F401
     db.init_app(app)
 
     db_directory = path.dirname(path.realpath(__file__))

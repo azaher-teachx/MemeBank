@@ -1,0 +1,21 @@
+{% import "components/comment-components.html" as comment_comps with context %}
+<section id="comment-section" class="comment-section w-100 mt-4" data-meme-id="{{ meme_id }}">
+  <h3 class="h5 mb-3">Comments</h3>
+  {% if current_user.is_authenticated %}
+    {{ comment_comps.comment_compose_form(meme_id, comment_form) }}
+  {% else %}
+    <p class="text-secondary mb-3">
+      <a href="{{ url_for('account.login', next=url_for('meme.view_meme', id=meme_id)) }}">Log in</a>
+      to leave a comment.
+    </p>
+  {% endif %}
+  <div id="comments-thread" class="comments-thread">
+    {% if comments %}
+      {% for comment in comments %}
+        {{ comment_comps.comment_node(comment, meme_id) }}
+      {% endfor %}
+    {% else %}
+      <p class="empty-state comment-empty mb-0">No comments yet.</p>
+    {% endif %}
+  </div>
+</section>

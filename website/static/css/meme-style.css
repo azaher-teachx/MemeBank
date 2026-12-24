@@ -69,3 +69,42 @@
     padding: 1rem 0 1.5rem;
     color: inherit;
 }
+
+.meme-detail {
+    width: min(100%, 40rem);
+}
+.comment-section {
+    max-width: 100%;
+    min-width: 0;
+}
+.comment {
+    border-left: 2px solid var(--border-color);
+    padding-left: 0.75rem;
+    margin-top: 0.75rem;
+    min-width: 0;
+}
+.comment-depth-0 {
+    margin-left: 0;
+    border-left: none;
+    padding-left: 0;
+}
+.comment-depth-1 { margin-left: 0.75rem; }
+.comment-depth-2 { margin-left: 1.5rem; }
+.comment-depth-3 { margin-left: 2.25rem; }
+.comment-depth-4 { margin-left: 3rem; }
+.comment-body {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+.comment-body p:last-child {
+    margin-bottom: 0;
+}
+.comment-preview {
+    border: 1px solid var(--border-color);
+    border-radius: 0.25rem;
+    padding: 0.75rem;
+    background: var(--secondary-background-color);
+}
+.comment-deleted {
+    font-style: italic;
+}
