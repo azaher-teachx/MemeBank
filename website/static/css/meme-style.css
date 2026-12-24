@@ -78,20 +78,27 @@
     min-width: 0;
 }
 .comment {
-    border-left: 2px solid var(--border-color);
-    padding-left: 0.75rem;
     margin-top: 0.75rem;
+    margin-left: 0;
     min-width: 0;
 }
-.comment-depth-0 {
-    margin-left: 0;
+.comment-content {
+    border-left: 2px solid var(--border-color);
+    padding-left: 0.75rem;
+    min-width: 0;
+}
+.comment-depth-0 > .comment-content {
     border-left: none;
     padding-left: 0;
 }
-.comment-depth-1 { margin-left: 0.75rem; }
-.comment-depth-2 { margin-left: 1.5rem; }
-.comment-depth-3 { margin-left: 2.25rem; }
-.comment-depth-4 { margin-left: 3rem; }
+/* One fixed indent step per reply nesting level in the DOM. */
+.comment-replies {
+    margin-left: 0.75rem;
+}
+/* visual_depth is capped at 4; deeper replies keep that indent. */
+.comment-depth-4 > .comment-replies {
+    margin-left: 0;
+}
 .comment-body {
     overflow-wrap: anywhere;
     word-break: break-word;

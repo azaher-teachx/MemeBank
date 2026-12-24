@@ -17,7 +17,7 @@
       Preview
     </button>
   </div>
-  <div id="comment-preview-slot" class="mt-2" data-role="comment-preview-slot"></div>
+  <div class="mt-2" data-role="comment-preview-slot"></div>
 </form>
 {% endmacro %}
 
@@ -37,8 +37,12 @@
   </div>
   <div class="d-flex flex-wrap gap-2">
     <button type="submit" class="btn btn-sm btn-primary">Save</button>
+    <button type="button" class="btn btn-sm btn-outline-light" data-role="comment-preview-btn">
+      Preview
+    </button>
     <button type="button" class="btn btn-sm btn-outline-light" data-role="comment-edit-cancel">Cancel</button>
   </div>
+  <div class="mt-2" data-role="comment-preview-slot"></div>
 </form>
 {% endmacro %}
 
@@ -47,67 +51,75 @@
          id="comment-{{ comment.id }}"
          data-comment-id="{{ comment.id }}"
          data-depth="{{ comment.depth }}">
-  <div class="comment-meta d-flex flex-wrap align-items-baseline gap-2 mb-1">
-    {% if comment.is_deleted %}
-      <span class="text-secondary">[deleted]</span>
-    {% else %}
-      <a href="/profile/{{ comment.username | urlencode }}"
-         class="meme-username"
-         data-username-color="{{ comment.username_colour }}">{{ comment.username }}</a>
-      <span class="text-secondary small" title="{{ comment.created_at }}">{{ comment.relative_date }}</span>
-      {% if comment.edited %}
-        <span class="text-secondary small">(edited)</span>
+  <div class="comment-content">
+    <div class="comment-meta d-flex flex-wrap align-items-baseline gap-2 mb-1">
+      {% if comment.is_deleted %}
+        <span class="text-secondary">[deleted]</span>
+      {% else %}
+        <a href="/profile/{{ comment.username | urlencode }}"
+           class="meme-username"
+           data-username-color="{{ comment.username_colour }}">{{ comment.username }}</a>
+        <span class="text-secondary small" title="{{ comment.created_at }}">{{ comment.relative_date }}</span>
+        {% if comment.edited %}
+          <span class="text-secondary small">(edited)</span>
+        {% endif %}
       {% endif %}
-    {% endif %}
-  </div>
-
-  {% if comment.is_deleted %}
-    <p class="comment-deleted text-secondary mb-2">Comment deleted</p>
-  {% else %}
-    <div class="comment-body mb-2" data-role="comment-body">{{ comment.body_html }}</div>
-    {{ comment_edit_form(comment) }}
-  {% endif %}
-
-  <div class="comment-actions d-flex flex-wrap gap-2 mb-2">
-    {% if current_user.is_authenticated and not comment.is_deleted %}
-      <button type="button" class="btn btn-link btn-sm p-0" data-role="comment-reply-toggle">Reply</button>
-    {% endif %}
-    {% if comment.can_edit %}
-      <button type="button" class="btn btn-link btn-sm p-0" data-role="comment-edit-toggle">Edit</button>
-    {% endif %}
-    {% if comment.can_delete %}
-      <form method="post"
-            action="{{ url_for('comments.delete_comment', comment_id=comment.id) }}"
-            data-fx-post="{{ url_for('comments.delete_comment', comment_id=comment.id) }}"
-            data-fx-target="#comment-section"
-            data-fx-swap="replace"
-            data-fx-disable
-            class="d-inline">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit" class="btn btn-link btn-sm link-danger p-0">Delete</button>
-      </form>
-    {% endif %}
-  </div>
-
-  {% if current_user.is_authenticated and not comment.is_deleted %}
-    <div class="comment-reply-box mb-2" data-role="comment-reply-box" hidden>
-      <form class="comment-form"
-            method="post"
-            action="{{ url_for('comments.create_comment', meme_id=meme_id) }}"
-            data-fx-post="{{ url_for('comments.create_comment', meme_id=meme_id) }}"
-            data-fx-target="#comment-section"
-            data-fx-swap="replace"
-            data-fx-disable>
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <input type="hidden" name="parent_id" value="{{ comment.id }}">
-        <div class="mb-2">
-          <textarea name="body" class="form-control comment-body-input" rows="2" maxlength="2000" required placeholder="Write a reply…"></textarea>
-        </div>
-        <button type="submit" class="btn btn-sm btn-primary">Reply</button>
-        <button type="button" class="btn btn-sm btn-outline-light" data-role="comment-reply-cancel">Cancel</button>
-      </form>
     </div>
-  {% endif %}
+
+    {% if comment.is_deleted %}
+      <p class="comment-deleted text-secondary mb-2">Comment deleted</p>
+    {% else %}
+      <div class="comment-body mb-2" data-role="comment-body">{{ comment.body_html }}</div>
+      {{ comment_edit_form(comment) }}
+    {% endif %}
+
+    <div class="comment-actions d-flex flex-wrap gap-2 mb-2">
+      {% if current_user.is_authenticated and not comment.is_deleted %}
+        <button type="button" class="btn btn-link btn-sm p-0" data-role="comment-reply-toggle">Reply</button>
+      {% endif %}
+      {% if comment.can_edit %}
+        <button type="button" class="btn btn-link btn-sm p-0" data-role="comment-edit-toggle">Edit</button>
+      {% endif %}
+      {% if comment.can_delete %}
+        <form method="post"
+              action="{{ url_for('comments.delete_comment', comment_id=comment.id) }}"
+              data-fx-post="{{ url_for('comments.delete_comment', comment_id=comment.id) }}"
+              data-fx-target="#comment-section"
+              data-fx-swap="replace"
+              data-fx-disable
+              class="d-inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-link btn-sm link-danger p-0">Delete</button>
+        </form>
+      {% endif %}
+    </div>
+
+    {% if current_user.is_authenticated and not comment.is_deleted %}
+      <div class="comment-reply-box mb-2" data-role="comment-reply-box" hidden>
+        <form class="comment-form"
+              method="post"
+              action="{{ url_for('comments.create_comment', meme_id=meme_id) }}"
+              data-fx-post="{{ url_for('comments.create_comment', meme_id=meme_id) }}"
+              data-fx-target="#comment-section"
+              data-fx-swap="replace"
+              data-fx-disable>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="parent_id" value="{{ comment.id }}">
+          <div class="mb-2">
+            <textarea name="body" class="form-control comment-body-input" rows="2" maxlength="2000" required placeholder="Write a reply…"></textarea>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-sm btn-primary">Reply</button>
+            <button type="button" class="btn btn-sm btn-outline-light" data-role="comment-preview-btn">
+              Preview
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-light" data-role="comment-reply-cancel">Cancel</button>
+          </div>
+          <div class="mt-2" data-role="comment-preview-slot"></div>
+        </form>
+      </div>
+    {% endif %}
+  </div>
 
   {% if comment.replies %}
     <div class="comment-replies">

@@ -12,7 +12,7 @@ document.addEventListener("click", (event) => {
     const replyToggle = event.target.closest("[data-role=comment-reply-toggle]");
     if (replyToggle) {
         const comment = replyToggle.closest(".comment");
-        const box = comment?.querySelector("[data-role=comment-reply-box]");
+        const box = comment?.querySelector(":scope > .comment-content > [data-role=comment-reply-box]");
         if (box) {
             box.hidden = !box.hidden;
             if (!box.hidden) {
@@ -34,8 +34,8 @@ document.addEventListener("click", (event) => {
     const editToggle = event.target.closest("[data-role=comment-edit-toggle]");
     if (editToggle) {
         const comment = editToggle.closest(".comment");
-        const body = comment?.querySelector("[data-role=comment-body]");
-        const form = comment?.querySelector("[data-role=comment-edit-form]");
+        const body = comment?.querySelector(":scope > .comment-content > [data-role=comment-body]");
+        const form = comment?.querySelector(":scope > .comment-content > [data-role=comment-edit-form]");
         if (body && form) {
             body.hidden = true;
             form.hidden = false;
@@ -47,8 +47,8 @@ document.addEventListener("click", (event) => {
     const editCancel = event.target.closest("[data-role=comment-edit-cancel]");
     if (editCancel) {
         const comment = editCancel.closest(".comment");
-        const body = comment?.querySelector("[data-role=comment-body]");
-        const form = comment?.querySelector("[data-role=comment-edit-form]");
+        const body = comment?.querySelector(":scope > .comment-content > [data-role=comment-body]");
+        const form = comment?.querySelector(":scope > .comment-content > [data-role=comment-edit-form]");
         if (body && form) {
             form.hidden = true;
             body.hidden = false;

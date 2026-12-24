@@ -105,7 +105,9 @@ def test_soft_delete_keeps_placeholder_for_replies(
 
     auth.login_via_session(user)
     page.goto(f"/meme/{meme_id}")
-    page.locator(f"#comment-{parent_id} > .comment-actions button:has-text('Delete')").click()
+    page.locator(
+        f"#comment-{parent_id} > .comment-content > .comment-actions button:has-text('Delete')"
+    ).click()
     expect(page.locator(f"#comment-{parent_id}")).to_contain_text("Comment deleted")
     expect(page.locator("#comments-thread")).to_contain_text("Child remains")
 
@@ -122,8 +124,75 @@ def test_comment_preview_sanitizes(
         "**hi** <script>alert(1)</script> ![x](https://example.com/a.png)"
     )
     compose.locator("[data-role=comment-preview-btn]").click()
-    preview = page.locator("[data-role=comment-preview-slot]")
+    preview = compose.locator("[data-role=comment-preview-slot]")
     expect(preview.locator("strong")).to_have_text("hi", timeout=5_000)
     html = preview.inner_html().lower()
     assert "<script>" not in html
     assert "<img" not in html
+
+
+def test_reply_and_edit_forms_have_preview(
+    page: Page, factory: DataFactory, auth: AuthHelper, app
+):
+    from website.database import db
+    from website.database.comment_model import Comment
+
+    user = factory.create_user(username="preview_forms")
+    meme_id = factory.create_meme(user.id, "previewforms")
+    with app.app_context():
+        comment = Comment(user_id=user.id, meme_id=meme_id, body="Editable")
+        db.session.add(comment)
+        db.session.commit()
+
+    auth.login_via_session(user)
+    page.goto(f"/meme/{meme_id}")
+
+    page.locator("[data-role=comment-reply-toggle]").first.click()
+    reply_box = page.locator("[data-role=comment-reply-box]").first
+    expect(reply_box.locator("[data-role=comment-preview-btn]")).to_be_visible()
+    reply_box.locator("textarea[name=body]").fill("**reply** preview")
+    reply_box.locator("[data-role=comment-preview-btn]").click()
+    expect(reply_box.locator("[data-role=comment-preview-slot] strong")).to_have_text(
+        "reply", timeout=5_000
+    )
+
+    page.locator("[data-role=comment-edit-toggle]").first.click()
+    edit_form = page.locator("[data-role=comment-edit-form]").first
+    expect(edit_form.locator("[data-role=comment-preview-btn]")).to_be_visible()
+    edit_form.locator("textarea[name=body]").fill("*edit* preview")
+    edit_form.locator("[data-role=comment-preview-btn]").click()
+    expect(edit_form.locator("[data-role=comment-preview-slot] em")).to_have_text(
+        "edit", timeout=5_000
+    )
+
+
+def test_deep_replies_stop_indenting_after_four_levels(
+    page: Page, factory: DataFactory, auth: AuthHelper, app
+):
+    from website.database import db
+    from website.database.comment_model import Comment
+
+    user = factory.create_user(username="deep_indent")
+    meme_id = factory.create_meme(user.id, "deepindent")
+    with app.app_context():
+        parent_id = None
+        for index in range(6):
+            comment = Comment(
+                user_id=user.id,
+                meme_id=meme_id,
+                parent_id=parent_id,
+                body=f"Depth {index}",
+            )
+            db.session.add(comment)
+            db.session.commit()
+            parent_id = comment.id
+
+    auth.login_via_session(user)
+    page.goto(f"/meme/{meme_id}")
+    expect(page.locator('[data-depth="5"]')).to_contain_text("Depth 5")
+
+    x3 = page.locator('[data-depth="3"]').bounding_box()["x"]
+    x4 = page.locator('[data-depth="4"]').first.bounding_box()["x"]
+    x5 = page.locator('[data-depth="5"]').bounding_box()["x"]
+    assert x4 > x3 + 5, f"depth 4 should indent further than depth 3: {x3=} {x4=}"
+    assert abs(x5 - x4) < 2, f"depth 5+ should match depth 4 indent: {x4=} {x5=}"
