@@ -22,11 +22,10 @@
     transform: translateY(-4px) scale(1.015);
 }
 .meme img {
+    aspect-ratio: 1.35;
     width: 100%;
-    height: auto;
-    object-fit: contain;
+    object-fit: cover;
     display: block;
-    vertical-align: top;
 }
 .meme p {
     margin: 0;

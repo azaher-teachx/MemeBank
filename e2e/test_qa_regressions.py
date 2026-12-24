@@ -14,9 +14,10 @@ TEST_MEME = TEST_DATA / "test_meme.jpg"
 SQUARE_CAPTIONS = TEST_DATA / "square_captions.jpg"
 
 
-def test_feed_shows_full_meme_not_cropped(
-    page: Page, factory: DataFactory, auth: AuthHelper, e2e_paths: dict
+def test_feed_uses_uniform_cropped_thumbnails(
+    page: Page, factory: DataFactory, auth: AuthHelper
 ):
+    """Listing cards keep a uniform cropped tile; tall images must not stretch cards."""
     user = factory.create_user()
     auth.login_via_session(user)
     page.goto("/upload")
@@ -26,13 +27,18 @@ def test_feed_shows_full_meme_not_cropped(
     page.wait_for_url("**/")
     img = page.locator("#memes .meme img").first
     expect(img).to_be_visible()
-    fit = img.evaluate("el => getComputedStyle(el).objectFit")
-    assert fit != "cover", f"feed images should not crop with object-fit:cover, got {fit}"
-    # Natural aspect should be preserved (square source → roughly equal box).
+    styles = img.evaluate(
+        """el => {
+          const s = getComputedStyle(el);
+          return { fit: s.objectFit, aspectRatio: s.aspectRatio };
+        }"""
+    )
+    assert styles["fit"] == "cover", styles
+    assert styles["aspectRatio"].startswith("1.35"), styles
     box = img.bounding_box()
     assert box is not None
     ratio = box["width"] / box["height"]
-    assert 0.85 <= ratio <= 1.15, f"expected near-square feed thumbnail, got ratio {ratio}"
+    assert 1.25 <= ratio <= 1.45, f"expected ~1.35 feed thumbnail, got ratio {ratio}"
 
 
 def test_username_colour_applied_on_first_load(
